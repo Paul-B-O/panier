@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { API_URL, type CartLine, type CategoriesList, type Category, type Product, type ProductsList, type SortOrder } from './api/types';
+import { API_URL, type CartLine, type CategoriesList, type Category, type Product, type SortOrder } from './api/types';
 import './App.css';
 import Cart from './components/Cart';
 import ProductList from './components/ProductList';
 import ProductFilters from './components/ProductFilters';
+import { fetchProducts } from './api/products';
+import LoadMore from './components/LoadMore';
 
 function App() {
 
@@ -14,11 +16,16 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [sortOrder, setSortOrder] = useState<SortOrder>("default")
 
+  const [nextUrl, setNextUrl] = useState<string | null>(null);
+  const [totalItems, setTotalitems] = useState(0);
+  const [isLoading, setIsloading] = useState(false);
+
   useEffect(() => {
     (async () => {
-      const res = await fetch(`${API_URL}/products?page=1`);
-      const products = await res.json() as ProductsList;
-      setProducts(products.member);
+      const data = await fetchProducts("/products?page=1")
+      setProducts(data.member);
+      setTotalitems(data.totalItems);
+      setNextUrl(data.view?.next ?? null);
     })();
   }, []);
 
@@ -29,6 +36,18 @@ function App() {
       setCategories(categories.member);
     })();
   }, []);
+
+  async function loadMore() {
+    if (nextUrl === null) return;
+    setIsloading(true);
+    try {
+      const data = await fetchProducts(nextUrl);
+      setNextUrl(data.view?.next ?? null);
+      setProducts(prev => [...prev, ...data.member]);
+    } finally {
+      setIsloading(false);
+    }
+  }
 
   function addToCart(product: Product) {
     setCart(cart => {
@@ -65,6 +84,13 @@ function App() {
           count={visibleProducts.length}
         />
         <ProductList products={visibleProducts} onAdd={addToCart} cart={cart} />
+        <LoadMore 
+          loaded={products.length}
+          hasMore={nextUrl !== null}
+          total={totalItems}
+          isLoading={isLoading}
+          onLoadMore={loadMore}
+        ></LoadMore>
       </main>
       <Cart lines={cart} clearCart={clearCart} />
     </div>

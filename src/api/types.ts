@@ -17,6 +17,8 @@ export interface Product {
 
 export interface ProductsList {
     member: Product[];
+    totalItems: number;
+    view?: { next?: string }
 }
 
 export interface CartLine {
