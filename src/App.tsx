@@ -6,11 +6,12 @@ import ProductList from './components/ProductList';
 import ProductFilters from './components/ProductFilters';
 import { fetchProducts } from './api/products';
 import LoadMore from './components/LoadMore';
+import { loadCart, saveCart } from './Utils/cartStorage';
 
 function App() {
 
   const [products, setProducts] = useState<Product[]>([]);
-  const [cart, setCart] = useState<CartLine[]>([]);
+  const [cart, setCart] = useState<CartLine[]>(loadCart);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -36,6 +37,12 @@ function App() {
       setCategories(categories.member);
     })();
   }, []);
+
+  useEffect(() => {
+    (async () => {
+      saveCart(cart);
+    })();
+  }, [cart]);
 
   async function loadMore() {
     if (nextUrl === null) return;
