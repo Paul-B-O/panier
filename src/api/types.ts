@@ -12,6 +12,7 @@ export interface Product {
     name: string;
     price: string;
     quantity: number;
+    category: Category;
 }
 
 export interface ProductsList {
@@ -22,3 +23,14 @@ export interface CartLine {
     product: Product;
     quantity: number;
 }
+
+export interface Category {
+    "@id": string;
+    name: string;
+}
+
+export interface CategoriesList {
+    member: Category[];
+}
+
+export type SortOrder = "default" | "price-asc" | "price-desc";

@@ -1,19 +1,32 @@
 import { useEffect, useState } from 'react';
-import { API_URL, type CartLine, type Product, type ProductsList } from './api/types';
+import { API_URL, type CartLine, type CategoriesList, type Category, type Product, type ProductsList, type SortOrder } from './api/types';
 import './App.css';
 import Cart from './components/Cart';
 import ProductList from './components/ProductList';
+import ProductFilters from './components/ProductFilters';
 
 function App() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
 
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("default")
+
   useEffect(() => {
     (async () => {
       const res = await fetch(`${API_URL}/products?page=1`);
       const products = await res.json() as ProductsList;
       setProducts(products.member);
+    })();
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const res = await fetch(`${API_URL}/categories`);
+      const categories = await res.json() as CategoriesList;
+      setCategories(categories.member);
     })();
   }, []);
 
@@ -32,9 +45,27 @@ function App() {
     setCart([])
   }
 
+  const filteredProducts = products.filter(p =>
+    selectedCategory === "" || p.category["@id"] === selectedCategory
+  );
+
+  const visibleProducts = sortOrder === "default" ? filteredProducts :
+    filteredProducts.toSorted((a, b) => Number(sortOrder === "price-asc" ? a.price : b.price) - Number(sortOrder === "price-asc" ? b.price : a.price));
+
   return (
+
     <div className="app">
-      <ProductList products={products} onAdd={addToCart} cart={cart} />
+      <main className="products">
+        <ProductFilters
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
+          sortOrder={sortOrder}
+          onSortChange={setSortOrder}
+          count={visibleProducts.length}
+        />
+        <ProductList products={visibleProducts} onAdd={addToCart} cart={cart} />
+      </main>
       <Cart lines={cart} clearCart={clearCart} />
     </div>
   )
