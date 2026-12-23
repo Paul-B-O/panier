@@ -21,16 +21,21 @@ function App() {
     setCart(cart => {
       const line = cart.find(l => l.product.id === product.id);
       if (line) {
+        if (line.quantity >= product.quantity) return cart;
         return cart.map(l => l === line ? { ...l, quantity: l.quantity + 1 } : l);
       }
       return [...cart, { product, quantity: 1 }];
     });
   }
 
+  function clearCart() {
+    setCart([])
+  }
+
   return (
     <div className="app">
-      <ProductList products={products} onAdd={addToCart} />
-      <Cart lines={cart} />
+      <ProductList products={products} onAdd={addToCart} cart={cart} />
+      <Cart lines={cart} clearCart={clearCart} />
     </div>
   )
 }

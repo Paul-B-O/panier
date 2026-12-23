@@ -1,11 +1,13 @@
 import { API_URL, type Product } from "../api/types";
+import Utils from "../Utils/Utils";
 
 interface ProductCardProps {
     product: Product;
     onAdd: (product: Product) => void;
+    available: number;
 }
 
-export default function ProductCard({ product, onAdd }: ProductCardProps) {
+export default function ProductCard({ product, onAdd, available }: ProductCardProps) {
     return (
         <article className="product-card">
             {product.image && (
@@ -13,8 +15,9 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
             )}
             <h4>{product.name}</h4>
             <p>{product.description}</p>
-            <p className="price">{product.price} €</p>
-            <button disabled={product.quantity <= 0} onClick={() => onAdd(product)}>Ajouter au panier</button>
+            <p>Available: {available}</p>
+            <p className="price">{Utils.formatPrice(product.price)}</p>
+            <button disabled={available <= 0} onClick={() => onAdd(product)}>Add to cart</button>
         </article>
     )
 }
